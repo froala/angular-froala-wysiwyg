@@ -63,7 +63,8 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "buildTarget": "angular-froala-wysiwyg-demo:build"
+            "buildTarget": "angular-froala-wysiwyg-demo:build",
+            "allowedHosts": true
           },
           "configurations": {}
         },

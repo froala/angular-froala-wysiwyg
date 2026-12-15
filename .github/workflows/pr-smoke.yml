@@ -32,6 +32,10 @@ jobs:
       - name: Build the library
         run: npm run build
 
+      # The demo is the Angular 22 sample app, built with @angular/build like the library.
+      - name: Build the demo
+        run: npm run demo.build
+
       - name: Pack
         run: |
           mkdir -p "$RUNNER_TEMP/pkg"
@@ -42,6 +46,23 @@ jobs:
           name: package
           path: ${{ runner.temp }}/pkg/*.tgz
           if-no-files-found: error
+
+      # The same package.json edits publish-npm.sh makes before it publishes, on a
+      # copy of dist so the package the smoke apps install is untouched. Dry run only:
+      # nothing is uploaded.
+      - name: Publish dry run
+        env:
+          ANGULAR_EDITOR_NAME: angular-froala-wysiwyg
+          PACKAGE_NAME: froala-editor
+        run: |
+          PACKAGE_VERSION="$(jq -r '.dependencies["froala-editor"]' package.json)"
+          cp -r dist "$RUNNER_TEMP/publish"
+          cd "$RUNNER_TEMP/publish"
+          jq --arg newval "$ANGULAR_EDITOR_NAME" '.name |= $newval' package.json > tmp.json && mv tmp.json package.json
+          jq --arg froalaeditor "file:${PACKAGE_NAME}-${PACKAGE_VERSION}.tgz" '.dependencies["froala-editor"] |= $froalaeditor' package.json > new.file && cat new.file > package.json && rm -f new.file
+          jq '.publishConfig |= . + {"registry": "https://nexus.tools.froala-infra.com/repository/Froala-npm/" }' package.json > new.file && cat new.file > package.json && rm -f new.file
+          cat package.json
+          npm publish --dry-run
 
   smoke:
     needs: package
