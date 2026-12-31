@@ -1,0 +1,112 @@
+name: PR smoke test – Angular 21 and 22
+
+# The library is built with Angular 22 but declares Angular 21 and 22 as peers.
+# This builds and packs it once, installs the package into a fresh app on each
+# supported Angular major (zoneless, the default) and into an Angular 22 app on
+# zone.js, and checks that the editor starts and that ngModel follows the editor
+# both ways.
+
+on:
+  pull_request:
+    branches:
+      - master
+      - 'RC-v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+
+      - name: Install
+        run: npm install --no-audit --no-fund
+
+      - name: Build the library
+        run: npm run build
+
+      # The demo is the Angular 22 sample app, built with @angular/build like the library.
+      - name: Build the demo
+        run: npm run demo.build
+
+      - name: Pack
+        run: |
+          mkdir -p "$RUNNER_TEMP/pkg"
+          npm pack ./dist --pack-destination "$RUNNER_TEMP/pkg"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: ${{ runner.temp }}/pkg/*.tgz
+          if-no-files-found: error
+
+      # The same package.json edits publish-npm.sh makes before it publishes, on a
+      # copy of dist so the package the smoke apps install is untouched. Dry run only:
+      # nothing is uploaded.
+      - name: Publish dry run
+        env:
+          ANGULAR_EDITOR_NAME: angular-froala-wysiwyg
+          PACKAGE_NAME: froala-editor
+        run: |
+          PACKAGE_VERSION="$(jq -r '.dependencies["froala-editor"]' package.json)"
+          cp -r dist "$RUNNER_TEMP/publish"
+          cd "$RUNNER_TEMP/publish"
+          jq --arg newval "$ANGULAR_EDITOR_NAME" '.name |= $newval' package.json > tmp.json && mv tmp.json package.json
+          jq --arg froalaeditor "file:${PACKAGE_NAME}-${PACKAGE_VERSION}.tgz" '.dependencies["froala-editor"] |= $froalaeditor' package.json > new.file && cat new.file > package.json && rm -f new.file
+          jq '.publishConfig |= . + {"registry": "https://nexus.tools.froala-infra.com/repository/Froala-npm/" }' package.json > new.file && cat new.file > package.json && rm -f new.file
+          cat package.json
+          npm publish --dry-run
+
+  smoke:
+    needs: package
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Exact versions, so a new Angular or TypeScript release can't fail this
+          # check for a reason that has nothing to do with the PR. Bump them on purpose.
+          - angular: 21
+            cli: 21.2.32
+            core: 21.2.27
+            typescript: 5.9.3
+          - angular: 22
+            cli: 22.3.0
+            core: 22.3.2
+            typescript: 6.0.3
+          # New apps are zoneless by default. This one runs on zone.js, so the
+          # directive's NgZone.run / runOutsideAngular calls are checked with a real zone.
+          - angular: 22
+            cli: 22.3.0
+            core: 22.3.2
+            typescript: 6.0.3
+            zone: "0.16.3"
+    name: Angular ${{ matrix.angular }}${{ matrix.zone && ' (zone.js)' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+          path: ${{ runner.temp }}/pkg
+
+      - name: Fresh app, install the package, build and check it in Chrome
+        run: |
+          node .github/smoke/smoke.mjs \
+            --cli ${{ matrix.cli }} \
+            --core ${{ matrix.core }} \
+            --typescript ${{ matrix.typescript }} \
+            --package "$(ls "$RUNNER_TEMP"/pkg/*.tgz)" \
+            ${{ matrix.zone && format('--zone {0}', matrix.zone) || '' }} \
+            --work "$RUNNER_TEMP/smoke-${{ matrix.angular }}${{ matrix.zone && '-zone' || '' }}"

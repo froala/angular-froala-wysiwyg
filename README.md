@@ -4,25 +4,37 @@
 [![npm](https://img.shields.io/npm/dm/angular-froala-wysiwyg.svg)](https://www.npmjs.com/package/angular-froala-wysiwyg)
 [![npm](https://img.shields.io/npm/l/angular-froala-wysiwyg.svg)](https://www.npmjs.com/package/angular-froala-wysiwyg)
 
->Angular 19+ bindings for Froala WYSIWYG Editor.
+>Angular 21 and 22 bindings for Froala WYSIWYG Editor.
 
 ![Froala WYSIWYG HTML Editor](https://raw.githubusercontent.com/froala/angular-froala-wysiwyg/master/images/editor.webp)
 
 ## Table of contents
-1. [Installation instructions](#installation-instructions)
-2. [Update editor instructions](#update-editor-instructions)
-3. [Integration](#integration)
+1. [Supported Angular versions](#supported-angular-versions)
+2. [Installation instructions](#installation-instructions)
+3. [Update editor instructions](#update-editor-instructions)
+4. [Integration](#integration)
    - [Angular CLI](#use-with-angular-cli)
    - [Third-party plugins](#third-party-plugins)
    - [Standalone components](#standalone-components)
    - [NgModule applications](#ngmodule-applications)
    - [Server-side rendering](#server-side-rendering)
-4. [Usage](#usage)
-5. [Manual Initialization](#manual-initialization)
-6. [Displaying HTML](#displaying-html)
-7. [License](#license)
+5. [Usage](#usage)
+6. [Manual Initialization](#manual-initialization)
+7. [Displaying HTML](#displaying-html)
+8. [License](#license)
    - [License key](#license-key)
-8. [Development environment setup](#development-environment-setup)
+9. [Development environment setup](#development-environment-setup)
+
+## Supported Angular versions
+
+We support the Angular versions that are still in active or long-term support upstream, as set out in our [browser and framework support policy](https://froala.com/wysiwyg-editor/browsers-and-frameworks-support/).
+
+| angular-froala-wysiwyg | Angular |
+| --- | --- |
+| 6.0 | 21, 22 |
+| 5.6 | 19 and later |
+
+If your app is still on Angular 19 or 20, keep using `angular-froala-wysiwyg` 5.6 until you upgrade Angular.
 
 ## Installation instructions
 
@@ -602,7 +614,7 @@ If you want to contribute to angular-froala-wysiwyg, you will first need to inst
 
 #### Prerequisites
 
-* [Node.js](https://nodejs.org/) `^18.19.1`, `^20.11.1`, or 22 and later. Those are the versions Angular CLI 19, which this project builds with, supports
+* [Node.js](https://nodejs.org/) `^22.22.3`, `^24.15.0`, or 26 and later. Those are the versions Angular CLI 22, which this project builds with, supports
 * [Node Package Manager](https://www.npmjs.com/) (NPM)
 * [Git](https://git-scm.com/)
 

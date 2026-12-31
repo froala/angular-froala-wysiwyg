@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import {FormControl, FormGroup, Validators} from '@angular/forms';
 
 import FroalaEditor from 'froala-editor';
@@ -64,7 +64,9 @@ import FroalaEditor from 'froala-editor';
     <div class="sample">
       <h2>Sample 9: Editor with reactive forms</h2>
       <form [formGroup]="form" (ngSubmit)="onSubmit()">
-        <div *ngIf="formModel.invalid"> Name is too short. </div>
+        @if (formModel.invalid) {
+          <div> Name is too short. </div>
+        }
         <h3>Textarea with formControlName and froalaModel</h3>
         <textarea id="sample9-1" [froalaEditor] formControlName="formModel" [(froalaModel)]="form.formModel"></textarea>
         <h4>Rendered Content:</h4>
@@ -79,7 +81,9 @@ import FroalaEditor from 'froala-editor';
     <div class="sample">
       <h2>Sample 10: Editor wrapped in a component with reactive forms</h2>
       <form [formGroup]="form2" (ngSubmit)="onSubmit2()">
-        <div *ngIf="formModel.invalid"> Name is too short. </div>
+        @if (formModel.invalid) {
+          <div> Name is too short. </div>
+        }
 
         <froala-component formControlName="formModel"></froala-component>
 
@@ -105,6 +109,7 @@ value changes = {{ resetControlChanges }}</pre>
     </div>
 
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 

@@ -1,5 +1,6 @@
+import { provideZoneChangeDetection } from '@angular/core';
 import './polyfills';
-import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
+import { platformBrowser } from '@angular/platform-browser';
 import { AppModule } from './app.module';
 
-platformBrowserDynamic().bootstrapModule(AppModule);
+platformBrowser().bootstrapModule(AppModule, { applicationProviders: [provideZoneChangeDetection()] });

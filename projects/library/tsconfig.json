@@ -4,17 +4,12 @@
     "declaration": true,
     "module": "es2020",
     "target": "es2020",
-    "baseUrl": "./",
     "stripInternal": true,
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "outDir": "../build",
     "rootDir": ".",
-    "lib": [
-      "es2020",
-      "dom"
-    ],
     "skipLibCheck": true,
     "types": []
   },
@@ -24,7 +19,8 @@
     "strictMetadataEmit": true,
     "skipTemplateCodegen": true,
     "flatModuleOutFile": "angular-froala-wysiwyg.js",
-    "flatModuleId": "angular-froala-wysiwyg"
+    "flatModuleId": "angular-froala-wysiwyg",
+    "strictTemplates": false
   },
   "files": [
     "./src/index.ts"

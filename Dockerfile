@@ -1,4 +1,4 @@
-FROM node:18
+FROM node:24
 
 LABEL maintainer="froala_git_travis_bot@idera.com"
 
